@@ -1,0 +1,29 @@
+{
+  "name": "VTU data bot",
+  "start": "menu",
+  "steps": [
+    { "id": "menu", "action": "send_buttons", "text": "Hi {{name}} 👋 What would you like to do?",
+      "buttons": { "buy_data": "Buy data", "balance": "My balance", "help": "Talk to us" } },
+    { "id": "pick", "action": "wait", "save_as": "choice" },
+    { "id": "go", "action": "route", "on": "{{choice}}",
+      "cases": { "buy_data": "load_plans", "balance": "get_balance", "help": "help" }, "default": "menu_again" },
+
+    { "id": "load_plans", "action": "http_post", "url": "https://api.example.com/plans", "body": { "network": "mtn" }, "save_as": "plans" },
+    { "id": "show_plans", "action": "send_list", "text": "Choose a plan:", "button": "Plans", "rows_from": "plans.rows" },
+    { "id": "pick_plan", "action": "wait", "save_as": "plan_id", "match": "^plan:\\d+$", "retry": "Tap a plan from the list 👆" },
+    { "id": "ask_phone", "action": "send_text", "text": "Which number should get it? (e.g. 08031234567)" },
+    { "id": "phone", "action": "wait", "save_as": "phone", "match": "^0[789][01]\\d{8}$", "retry": "That isn’t a Nigerian phone number. Send 11 digits like 08031234567." },
+    { "id": "confirm", "action": "send_buttons", "text": "Send *{{plan_id}}* to {{phone}}?", "buttons": { "yes": "Yes, buy", "no": "Cancel" } },
+    { "id": "answer", "action": "wait", "save_as": "ok" },
+    { "id": "decide", "action": "route", "on": "{{ok}}", "cases": { "yes": "buy" }, "default": "cancelled" },
+    { "id": "buy", "action": "http_post", "url": "https://api.example.com/buy", "body": { "plan": "{{plan_id}}", "phone": "{{phone}}" }, "save_as": "order" },
+    { "id": "receipt", "action": "send_text", "text": "✅ Done! Order {{order.reference}} · ₦{{order.amount}}. New balance: ₦{{order.balance}}", "next": "finish" },
+
+    { "id": "cancelled", "action": "send_text", "text": "Cancelled. Nothing was charged.", "next": "finish" },
+    { "id": "get_balance", "action": "http_post", "url": "https://api.example.com/balance", "body": {}, "save_as": "wallet" },
+    { "id": "show_balance", "action": "send_text", "text": "Your balance is ₦{{wallet.balance}}.", "next": "finish" },
+    { "id": "help", "action": "send_text", "text": "Our team will reply here shortly.", "next": "finish" },
+    { "id": "menu_again", "action": "goto", "step": "menu" },
+    { "id": "finish", "action": "end" }
+  ]
+}

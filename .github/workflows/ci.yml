@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  business-api:
+    runs-on: ubuntu-latest
+    env:
+      CK_API_KEY: ci-test-key-0123456789abcdef
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'mbstring, pdo_sqlite, openssl, curl' }
+
+      - name: Start the Node, Python and PHP servers
+        run: |
+          (cd business-api/node && node server.mjs &)
+          (cd business-api/python && python3 server.py &)
+          (cd business-api/php && php demo/seed.php && CK_CONFIG=demo/config.php php -S 127.0.0.1:8789 commandkit-api.php > /dev/null 2>&1 &)
+          sleep 2
+
+      - name: Tester — Node
+        run: node business-api/tester/ck-test.mjs http://127.0.0.1:8787 --phone 08031234567 --write --customer 2
+      - name: Tester — Python
+        run: node business-api/tester/ck-test.mjs http://127.0.0.1:8788 --phone 08031234567 --write --customer 2
+      - name: Tester — PHP reference (required actions)
+        run: node business-api/tester/ck-test.mjs http://127.0.0.1:8789 --phone 08031234567
+      - name: Wrong key is refused
+        run: "! CK_API_KEY=wrong-key-0000000000000000 node business-api/tester/ck-test.mjs http://127.0.0.1:8787"
+
+      - name: Restart Node and Python with fresh data
+        run: |
+          pkill -f server.mjs; pkill -f server.py; sleep 1
+          (cd business-api/node && node server.mjs &)
+          (cd business-api/python && python3 server.py &)
+          sleep 2
+      - name: Contract — Node (all 22 actions)
+        run: node business-api/tester/contract-test.mjs http://127.0.0.1:8787
+      - name: Contract — Python (all 22 actions)
+        run: node business-api/tester/contract-test.mjs http://127.0.0.1:8788
+
+  whatsapp-cloud-api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'mbstring, openssl, curl' }
+      - name: Lint
+        run: for f in whatsapp-cloud-api/php/*.php bot-automation/*.php business-api/php/*.php business-api/php/demo/*.php; do php -l "$f"; done
+      - name: Webhook, message builders, Flow encryption
+        run: php whatsapp-cloud-api/php/tests/run.php
+      - name: Bot flow runner
+        run: php bot-automation/simulate.php --test

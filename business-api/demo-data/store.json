@@ -1,0 +1,34 @@
+{
+  "name": "Demo VTU Store",
+  "timezone": "Africa/Lagos",
+  "levels": ["Subscriber", "Agent", "Vendor"],
+  "customers": [
+    { "id": 1, "name": "Musa Bello", "username": "musa", "phone": "08167564907", "email": "musa@example.com", "balance": 1240, "level": "Subscriber", "status": "active", "joined_at": "2026-03-14T10:05:00+01:00" },
+    { "id": 2, "name": "Ada Okafor", "username": "ada", "phone": "08031234567", "email": "ada@example.com", "balance": 28500, "level": "Agent", "status": "active", "joined_at": "2026-05-02T08:40:00+01:00" },
+    { "id": 3, "name": "Tunde Lawal", "username": "tunde", "phone": "09057781234", "email": "tunde@example.com", "balance": 0, "level": "Subscriber", "status": "active", "joined_at": "2026-11-30T19:12:00+01:00" }
+  ],
+  "transactions": [
+    { "reference": "DM-10001", "product": "MTN SME 1GB", "service": "data", "amount": 285, "profit": 15, "status": "success", "recipient": "08167564907", "customer_id": 1, "minutes_ago": 30, "provider_response": "{\"status\":\"successful\"}" },
+    { "reference": "DM-10002", "product": "MTN SME 2GB", "service": "data", "amount": 570, "profit": 30, "status": "failed", "recipient": "09118189710", "customer_id": 2, "minutes_ago": 55, "provider_response": "{\"error\":\"Insufficient balance on provider wallet\"}" },
+    { "reference": "DM-10003", "product": "GLO 1.5GB Gifting", "service": "data", "amount": 460, "profit": 20, "status": "pending", "recipient": "08051112222", "customer_id": 2, "minutes_ago": 40, "provider_response": null },
+    { "reference": "DM-10004", "product": "Airtel ₦500 Airtime", "service": "airtime", "amount": 490, "profit": 10, "status": "success", "recipient": "09012345678", "customer_id": 1, "minutes_ago": 200, "provider_response": "{\"status\":\"successful\"}" },
+    { "reference": "DM-10005", "product": "Wallet funding", "service": "funding", "amount": 5000, "profit": null, "status": "success", "recipient": null, "customer_id": 2, "minutes_ago": 300, "provider_response": null },
+    { "reference": "DM-10006", "product": "DSTV Padi", "service": "cable", "amount": 3600, "profit": 50, "status": "refunded", "recipient": "7023456789", "customer_id": 1, "minutes_ago": 1500, "provider_response": "{\"error\":\"Invalid IUC\"}" }
+  ],
+  "plans": [
+    { "id": 7, "name": "1GB", "network": "MTN", "type": "SME", "prices": { "subscriber": 285, "agent": 275, "vendor": 270 }, "active": true },
+    { "id": 8, "name": "2GB", "network": "MTN", "type": "SME", "prices": { "subscriber": 570, "agent": 550, "vendor": 540 }, "active": true },
+    { "id": 12, "name": "1.5GB", "network": "GLO", "type": "Gifting", "prices": { "subscriber": 460, "agent": 445, "vendor": 440 }, "active": true }
+  ],
+  "switches": [
+    { "id": "mtn-sme", "service": "Data", "network": "MTN", "type": "SME", "on": true },
+    { "id": "mtn-gifting", "service": "Data", "network": "MTN", "type": "Gifting", "on": true },
+    { "id": "glo-gifting", "service": "Data", "network": "GLO", "type": "Gifting", "on": true },
+    { "id": "airtel-vtu", "service": "Airtime", "network": "AIRTEL", "type": "VTU", "on": true },
+    { "id": "dstv", "service": "Cable TV", "network": "DSTV", "type": "", "on": true }
+  ],
+  "providers": [
+    { "name": "Provider A", "balance": 41200.5, "low_at": 50000 },
+    { "name": "Provider B", "balance": 250000 }
+  ]
+}
